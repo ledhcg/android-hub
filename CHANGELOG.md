@@ -5,6 +5,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- New app icon.
+
 ### Fixed
 
 - A compact window could stay black next to a live main window: a new canvas now asks for a frame once it is on screen,
