@@ -334,7 +334,6 @@ struct ResizeModeView: View {
                 Button(preset.0) { width = "\(preset.1)"; height = "\(preset.2)"; apply(.displaySize(width: preset.1, height: preset.2)) }
                     .buttonStyle(.link)
             }
-            Divider()
             Button("Restore Original Size") { apply(.resetDisplaySize); apply(.resetDisplayDensity) }
             if let error { Text(error).font(TypeRole.caption).foregroundStyle(.red) }
         }

@@ -11,7 +11,8 @@ The design system is `docs/design/` (start at `README.md`); code is `Sources/And
 - Spacing, radii, fonts, surfaces come from `Space`, `Radius`, `TypeRole`, `Surface`. No numeric literals for those in views.
 - App controls are neutral (`Surface.ink`, `Surface.interactive`); native controls keep the system accent. Never override `.tint`.
   Status colours come from `Surface.success` / `warning` / `error` and are always paired with text or an icon.
-- No dividers, row separators or ruled headers. Side panels use `floatingPanel()`; groups are separated by whitespace.
+- No dividers, row separators or ruled headers in windows, sheets and popovers (native menus keep their separators).
+  Side panels use `floatingPanel()`; groups are separated by whitespace.
 - Icons are `HubIcon` with a `HubGlyph`, not SF Symbols. `Menu` buttons use `GraphiteButtonStyle(tracksPointer: false)`.
 - Reuse `StatusMessage`, `StatusPill`, `GraphiteGroup`, `ControlRow`, `GraphiteChoice`, `GraphiteField`, `GraphiteSwitch`,
   `wellStyle`, `glassSurface`, `prominentActionStyle`. A pattern that appears a second time becomes a component and is added to
