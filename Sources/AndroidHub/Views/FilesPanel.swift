@@ -57,7 +57,7 @@ struct FilesPanel: View {
             List(selection: $model.selected) {
                 ForEach(model.entries) { entry in
                     HStack {
-                        HubIcon(entry.isDirectory ? .folder : .file).font(TypeRole.icon).foregroundStyle(.secondary)
+                        HubIcon(entry.isDirectory ? .folder : .file).foregroundStyle(.secondary)
                         VStack(alignment: .leading, spacing: Space.xs) {
                             Text(entry.name).font(TypeRole.body).lineLimit(1).truncationMode(.middle)
                             Text("\(entry.permissionString)  \(entry.modified.formatted(date: .abbreviated, time: .shortened))").font(TypeRole.caption.monospaced()).foregroundStyle(.secondary).lineLimit(1)

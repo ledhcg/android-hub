@@ -166,7 +166,6 @@ struct InfoPanel: View {
             .padding(Space.lg)
         }
         .task { model.load() }
-        .toolbar { }
     }
 
     private func size(_ s: DeviceInfoDetails.Size?) -> String? { s.map { "\($0.width) × \($0.height)" } }

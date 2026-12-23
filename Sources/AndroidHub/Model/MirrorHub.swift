@@ -21,10 +21,6 @@ final class MirrorHub: @unchecked Sendable {
         if let config { view.handle(packet: config) }
     }
 
-    func remove(_ view: MirrorNSView) {
-        lock.withLock { views.removeAll { $0.view == nil || $0.view === view } }
-    }
-
     /// Called on the video thread.
     func dispatch(_ packet: VideoPacket) {
         let targets: [MirrorNSView] = lock.withLock {
@@ -42,6 +38,4 @@ final class MirrorHub: @unchecked Sendable {
         }
         DispatchQueue.main.async { targets.forEach { $0.resetVideo() } }
     }
-
-    var hasViews: Bool { lock.withLock { views.contains { $0.view != nil } } }
 }

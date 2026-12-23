@@ -67,8 +67,6 @@ final class MirrorController: ObservableObject {
         }
     }
 
-    func discard(_ view: MirrorNSView) { hub.remove(view) }
-
     var isRunning: Bool { state == .running || state == .starting }
 
     // MARK: Lifecycle
@@ -192,12 +190,6 @@ final class MirrorController: ObservableObject {
     }
 
     func rotateDevice() { send(.rotateDevice) }
-
-    /// Presses a key repeatedly while a button is held (volume).
-    func tapKey(_ keycode: Int32) {
-        send(.injectKeycode(action: .down, keycode: keycode))
-        send(.injectKeycode(action: .up, keycode: keycode))
-    }
 
     // MARK: Capture
 

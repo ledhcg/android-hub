@@ -9,9 +9,6 @@ struct MirrorRepresentable: NSViewRepresentable {
 
     func makeNSView(context: Context) -> MirrorNSView { controller.makeView() }
     func updateNSView(_ nsView: MirrorNSView, context: Context) {}
-    static func dismantleNSView(_ nsView: MirrorNSView, coordinator: ()) {
-        // The view deregisters itself from the hub lazily (weak reference), nothing else to release.
-    }
 }
 
 enum CanvasZoom: Equatable {

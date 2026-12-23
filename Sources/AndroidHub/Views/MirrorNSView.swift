@@ -19,8 +19,6 @@ final class MirrorNSView: NSView, NSTextInputClient {
     var onMarkedTextChange: ((String) -> Void)?
     /// Called on the main thread each time the canvas lands in a window and needs a picture.
     var onAttach: (() -> Void)?
-    /// Device clipboard text arriving after Cmd+C / Cmd+X.
-    var showsInputHint = true
 
     // MARK: Video
 

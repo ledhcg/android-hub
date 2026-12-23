@@ -20,7 +20,7 @@ enum Radius {
     static let control: CGFloat = 8
     /// Cards and grouped content.
     static let card: CGFloat = 12
-    /// Large floating surfaces (device bezel plate, popovers).
+    /// Large floating surfaces (sidebar, inspector).
     static let panel: CGFloat = 16
 }
 
@@ -61,7 +61,6 @@ enum TypeRole {
     static let title = Font.title2.weight(.semibold)
     /// Section titles inside panels.
     static let section = Font.title3.weight(.semibold)
-    static let icon = Font.title3
     static let body = Font.body
     /// Supporting text under a title or in a row.
     static let secondary = Font.callout

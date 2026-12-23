@@ -172,7 +172,6 @@ struct SidebarView: View {
     private func rowIcon(_ symbol: HubGlyph, dimmed: Bool) -> some View {
         HubIcon(symbol)
             .foregroundStyle(dimmed ? .secondary : .primary)
-            .font(TypeRole.icon)
             .frame(width: Space.xxl, height: Space.xxl)
             .background(.primary.opacity(0.08), in: .rect(cornerRadius: Radius.control))
             .accessibilityHidden(true)

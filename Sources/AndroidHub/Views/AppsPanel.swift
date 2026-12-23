@@ -8,7 +8,6 @@ struct AppsPanel: View {
     @State private var isDropTargeted = false
     @State private var confirmUninstall: String?
     @State private var confirmClear: String?
-    @State private var showContainer = false
     @EnvironmentObject var store: DeviceStore
 
     init(serial: String, client: AdbClient) {
