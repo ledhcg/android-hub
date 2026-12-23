@@ -68,7 +68,7 @@ sidebar or `adbctl emulator start`.
 
 - Select a device in the sidebar → **View Screen** opens the live canvas. Click/drag/scroll and type from your Mac;
   right-click = Back, middle-click = Home, ⌥-drag = pinch.
-- Use the bezel and toolbar for hardware buttons, rotation, zoom, screenshot and screen recording.
+- Use the bezel and the control bar below the screen for hardware buttons, rotation, zoom, screenshot and screen recording.
 - The inspector (right) has *Settings*, *Info*, *Apps* (drag an `.apk` onto it to install), *Files*, *Logs* and
   *Diagnostics*.
 
@@ -132,7 +132,7 @@ that sits next to it in `build/` (the CLI locates the pinned scrcpy-server throu
 | Pair a device (cable / wireless) | ✅ USB, `adb pair` with code, `adb connect`, mDNS, `tcpip` | Android 11+ pairs with a code |
 | Canvas: live screen + bezel | ✅ H.264 via scrcpy-server, hardware decode (VideoToolbox) | generic bezel, not per device model |
 | Touch, drag, scroll, keyboard from the Mac | ✅ mouse/trackpad/keyboard, ⌥-drag pinch | Unicode typing goes through clipboard + paste |
-| Home / Back / Recents / Power / Volume | ✅ bezel, toolbar and menus | |
+| Home / Back / Recents / Power / Volume | ✅ bezel, control bar and menus | |
 | Rotate, zoom, actual size, resize mode | ✅ (`wm size` / `wm density`, works on real devices) | |
 | Compact windows, multiple devices | ✅ several windows per device share one session | |
 | Screenshot / screen recording | ✅ native-resolution PNG; MP4 H.264 without re-encoding | saved to Desktop; screenshots also go to clipboard |
@@ -158,7 +158,7 @@ that sits next to it in `build/` (the CLI locates the pinned scrcpy-server throu
   server's lifetime equals its shell connection.
 - **Video stays off the main thread.** H.264 packets → `CMSampleBuffer` → `AVSampleBufferDisplayLayer` on the reader thread.
 - **Many windows, one session.** `MirrorHub` fans the stream out to every canvas; a late canvas gets the cached config
-  packet and a key-frame request.
+  packet and requests a key frame once it is on screen.
 - **Unicode typing.** scrcpy's `injectText` only types what the virtual keyboard can (ASCII). Other text is batched
   (~40 ms), NFC-normalised, put on the device clipboard and pasted — so the *phone's* clipboard is overwritten.
 - **Recording keeps real duration.** Every frame carries an explicit duration, so a static screen does not shorten the file.

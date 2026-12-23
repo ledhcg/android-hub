@@ -21,7 +21,6 @@ Use these instead of rebuilding them. Add a new component here when a pattern ap
 | `floatingPanel()` | Sidebar and inspector | Rounded panel inset on the canvas with a soft shadow. Nothing inside it draws a full-width line |
 | `ControlRow` | One label with a trailing value or control | Use instead of `LabeledContent`, which does not align to the trailing edge outside a `Form` |
 | `GraphiteGroup` | Every titled group in the sidebar, inspector and sheets | Semibold title above plain rows. Separate groups with `Space.xl`, never with rules or boxes |
-| `LabeledContent` | Read-only label/value pairs and label + control rows | Label left, value right; never wrap the label |
 | `ScrollView` + `GraphiteGroup` | Device list | Rows: icon, title (1 line, truncating), caption subtitle; context menu for secondary actions |
 | `.confirmationDialog` | Destructive actions | Title names the target, message states the consequence, destructive button labelled with the verb |
 | `.alert` | Errors that need acknowledgement | Title says what failed; message says why and what to do; single "OK" |

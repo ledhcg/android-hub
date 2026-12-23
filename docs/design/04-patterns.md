@@ -2,7 +2,7 @@
 
 ## Window layout
 
-Three columns: **sidebar** (devices and emulators) → **detail** (canvas) → **inspector** (panels for the selected device).
+**Sidebar** (devices and emulators) → **detail** (canvas) → **inspector** (panels for the selected device).
 
 - The sidebar and inspector float over the canvas with a gap that doubles as the resize handle. Sidebar 220–360 pt;
   inspector 300–560 pt; the detail column flexes and keeps the device centred.
@@ -13,20 +13,20 @@ Three columns: **sidebar** (devices and emulators) → **detail** (canvas) → *
 ## Navigation and selection
 
 Selecting a device updates the detail and inspector immediately. Selection persists while the device stays connected; when it
-disconnects the detail shows a "Device Disconnected" `StatusMessage`. Sidebar sections: *Physical Devices*, *Emulator*; hide an
-empty section rather than showing an empty header.
+disconnects the detail shows a "Device Disconnected" `StatusMessage`. Sidebar sections separate physical devices
+from emulators; hide an empty section rather than showing an empty header.
 
 ## States
 
 Every screen that loads or depends on a device handles all of these with a `StatusMessage` (never a blank area):
 
-| State | Symbol | Wording pattern |
+| State | `HubGlyph` | Wording pattern |
 |---|---|---|
-| Nothing selected | `iphone.gen3` | "Select a Device" + where to look |
+| Nothing selected | `phone` | "Select a Device" + where to look |
 | Idle / ready | device glyph | Device name, one line on what to do, **one** prominent action |
 | Starting / loading | `ProgressView` | What is happening + Cancel when it can take time |
-| Unauthorized / offline / no permission | `lock.shield`, `bolt.slash`, `hand.raised` | What is wrong + exact steps to fix |
-| Error | `exclamationmark.triangle` (orange) | What failed, selectable technical detail in a well, "Try Again" |
+| Unauthorized / offline / no permission | `shield`, `offline`, `denied` | What is wrong + exact steps to fix |
+| Error | `warning` (orange) | What failed, selectable technical detail in a well, "Try Again" |
 
 ## Progressive disclosure
 

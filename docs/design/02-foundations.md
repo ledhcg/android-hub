@@ -9,9 +9,9 @@ Graphite uses adaptive sRGB pairs for surfaces and actions. Native controls reta
 | Role | Token / API | Use |
 |---|---|---|
 | Canvas | `Surface.canvas` | Window and detail background. Toolbar and content share it: no visible seam |
-| Card | `Surface.card` | Grouped content sitting on the canvas |
+| Card | `Surface.card` | Floating panels and grouped content sitting on the canvas |
 | Well | `Surface.well` | Recessed output: logs, errors, command results |
-| Text | `.primary`, `.secondary`, `.tertiary` | Three levels only. Secondary for supporting text, tertiary for hints |
+| Text | `Surface.ink`, `Surface.muted` (or `.primary`, `.secondary`, `.tertiary`) | Muted or secondary for supporting text, tertiary for hints |
 | Interactive | system accent (`.tint`) | Native controls, links and list selection. **Never override the accent.** |
 | Warning / error / success | `Surface.warning`, `Surface.error`, `Surface.success` | State only (chips, banners, indicators), always paired with text or an icon |
 | Viewer | `Surface.viewer` | Black device bezel around the unchanged stream |
@@ -28,7 +28,7 @@ System font (SF) through text styles, via `TypeRole`:
 | Role | Token | Use |
 |---|---|---|
 | Title | `TypeRole.title` | Empty-state and page titles |
-| Section | `TypeRole.section` | Group titles inside panels |
+| Section | `TypeRole.section` | Sheet and popover section titles, the selected item's name. Panel groups use `GraphiteGroup` |
 | Body | `TypeRole.body` | Primary content, row titles |
 | Secondary | `TypeRole.secondary` | One-line explanations, row subtitles |
 | Caption | `TypeRole.caption` | Hints, counters, row metadata |
@@ -44,8 +44,8 @@ Inside a group use `sm`/`md`; between groups `lg`/`xl`; around a screen's conten
 
 ## Radius
 
-`Radius.control 8` (fields, chips, wells) · `Radius.card 12` (cards, grouped content) · `Radius.panel 16` (large floating
-surfaces). Always `.continuous` corners. Capsules for floating bars, pills and toasts.
+`Radius.control 8` (fields, chips, wells) · `Radius.card 12` (cards, grouped content) · `Radius.panel 16` (sidebar,
+inspector). Always `.continuous` corners. Capsules for floating bars, pills and toasts.
 
 ## Elevation and material
 
