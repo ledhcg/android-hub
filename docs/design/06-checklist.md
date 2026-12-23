@@ -4,8 +4,8 @@ Copy into the PR description for any change that touches `Sources/AndroidHub/`.
 
 **System**
 - [ ] Spacing, radii, fonts and surfaces come from `Design/DesignTokens.swift` (no literals)
-- [ ] System accent untouched; brand green only decorative
-- [ ] Only SF Symbols; one symbol per concept
+- [ ] System accent untouched; status colours reserved for state
+- [ ] Original HubIcon outlines, one glyph per concept
 - [ ] Reused an existing component, or added the new one to [03-components.md](03-components.md)
 
 **States**

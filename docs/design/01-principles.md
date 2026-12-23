@@ -1,7 +1,7 @@
 # Principles
 
-1. **Native first.** Use system controls, system colours, SF Symbols and standard window structure. The app should feel like it
-   shipped with macOS. A custom control needs a reason a system control cannot meet.
+1. **Graphite controls.** Use original outlines and neutral surfaces for app controls. Preserve macOS keyboard behavior,
+   accessibility, window management and menu semantics.
 2. **The device is the hero.** The device screen is the most important thing in the window. Chrome (toolbars, panels) is quiet,
    low-contrast and gets out of the way; colour is reserved for state and the single primary action.
 3. **Calm density.** Compact, aligned and generous with whitespace around groups rather than inside them. Prefer fewer, clearer

@@ -47,11 +47,25 @@ final class MirrorController: ObservableObject {
         }
         view.onMarkedTextChange = { [weak self] text in self?.markedText = text }
         hub.add(view)
-        if session != nil { session?.send(.resetVideo) }  // a joining canvas needs a fresh key frame
+        view.onAttach = { [weak self, weak view] in
+            guard let self, let view else { return }
+            self.requestPicture(for: view)
+        }
         return view
     }
 
-    func discard(_ view: MirrorNSView) { hub.remove(view) }
+    /// A joining canvas needs a fresh key frame. A device showing a static screen sends nothing on its own, so ask again
+    /// if the first request produced no frame; otherwise the canvas would stay black.
+    private func requestPicture(for view: MirrorNSView) {
+        Task { [weak self, weak view] in
+            for _ in 0..<4 {
+                guard let self, let view, view.window != nil, let session = self.session else { return }
+                session.send(.resetVideo)
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                if view.hasPicture { return }
+            }
+        }
+    }
 
     var isRunning: Bool { state == .running || state == .starting }
 
@@ -176,12 +190,6 @@ final class MirrorController: ObservableObject {
     }
 
     func rotateDevice() { send(.rotateDevice) }
-
-    /// Presses a key repeatedly while a button is held (volume).
-    func tapKey(_ keycode: Int32) {
-        send(.injectKeycode(action: .down, keycode: keycode))
-        send(.injectKeycode(action: .up, keycode: keycode))
-    }
 
     // MARK: Capture
 

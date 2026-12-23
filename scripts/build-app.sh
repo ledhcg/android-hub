@@ -21,7 +21,7 @@ cp "$BIN/AndroidHub" "$APP/Contents/MacOS/AndroidHub"
 # Resource bundles (the pinned scrcpy-server jar lives in AndroidHub_ScrcpyKit.bundle).
 for bundle in "$BIN"/*.bundle; do cp -R "$bundle" "$APP/Contents/Resources/"; done
 
-swift scripts/make-icon.swift scripts/assets/AppIconGlyph.png build/AppIcon.iconset
+swift scripts/make-icon.swift scripts/assets/GraphiteIcon.png build/AppIcon.iconset
 iconutil -c icns build/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 
 cat > "$APP/Contents/Info.plist" <<PLIST

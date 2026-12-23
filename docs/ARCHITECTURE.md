@@ -33,7 +33,7 @@ AndroidHub (app)   adbctl (CLI)
 - **Video stays off the main thread.** H.264 packets become `CMSampleBuffer`s and are enqueued on `AVSampleBufferDisplayLayer`
   directly from the reader thread.
 - **Many windows, one session.** `MirrorHub` fans the stream out to every canvas; a canvas that attaches late receives the cached
-  config packet and a key-frame request.
+  config packet, requests a key frame once it is in a window, and asks again if no frame arrives (a static screen sends none).
 - **Unicode typing.** scrcpy's `injectText` only types characters the virtual keyboard produces (ASCII). Other text is batched
   (~40 ms), NFC-normalised, placed on the device clipboard and pasted. The phone's clipboard is overwritten as a side effect.
 - **Recording keeps real duration.** Each sample carries an explicit duration, so a static screen does not shorten the MP4.

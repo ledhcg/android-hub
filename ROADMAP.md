@@ -14,6 +14,9 @@ Open items, roughly in priority order. Each one is (or should become) a GitHub i
 
 ## Testing
 
+- Verify the Graphite UI with keyboard navigation and VoiceOver (custom menu buttons did not open through the
+  accessibility press action), and in full screen.
+- Confirm on a physical device that a compact window opened over a static screen no longer stays black.
 - No automated UI tests; the GUI is checked manually.
 - `adbctl` has no unit tests for argument parsing and dispatch. 🌱
 
@@ -34,12 +37,11 @@ Open items, roughly in priority order. Each one is (or should become) a GitHub i
 
 Follow-ups from the [design system](docs/design/README.md) rollout.
 
-- Verify visually (light **and** dark, Increased Contrast): Logs panel header after the Level picker fix, the mirroring canvas after
-  the token refactor, the Pair and New Emulator sheets, the compact window. 🌱
+- Verify visually: every screen with Increased Contrast, and the Pair and New Emulator sheets in light and dark. 🌱
 - Honour **Reduce Motion** and **Reduce Transparency** everywhere (audit transitions, toast, glass fallbacks).
 - "Show More" progressive disclosure for long lists (apps, files, logs) instead of fixed caps.
 - Bezel side buttons are 5 pt wide (below the 24 pt hit-target rule); add a larger invisible hit area and an accessibility label.
-- Semantic status colour tokens (warning / error / success) replacing raw `.orange` / `.red`; promote the sheet error banner
+- Replace the remaining raw `.orange` / `.red` with `Surface.warning` / `Surface.error`; promote the sheet error banner
   (`SheetLog` in `Sheets.swift`) to a shared `Banner` component in `Design/`.
 - `StatusMessage`: slot for a `ProgressView` as the leading glyph (the "starting" state is currently hand-built).
 - Token for the dashed drop-target outline used by the Apps and Files panels.

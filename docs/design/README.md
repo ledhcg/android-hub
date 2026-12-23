@@ -12,7 +12,8 @@ The single reference for how Android Hub looks, feels and reads. Every UI change
 | [05-accessibility.md](05-accessibility.md) | Requirements every screen must meet |
 | [06-checklist.md](06-checklist.md) | Pre-merge UI review checklist |
 
-Code lives in `Sources/AndroidHub/Design/` (`DesignTokens.swift`, `Glass.swift`). Views import values from there and never
+Code lives in `Sources/AndroidHub/Design/` (`DesignTokens.swift`, `Controls.swift`, `HubIcon.swift`,
+`Glass.swift`). Views import values from there and never
 hard-code spacing, radii, fonts or colours.
 
 ## Scope

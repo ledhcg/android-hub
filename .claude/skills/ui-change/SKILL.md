@@ -8,7 +8,7 @@ description: Procedure for any change under Sources/AndroidHub/ (views, panels, 
 1. **Read** `docs/design/README.md`, then the doc that matches the change (`02-foundations` for values, `03-components` for pieces,
    `04-patterns` for states/layout/writing) and `.claude/rules/ui.md`.
 2. **Find the existing pattern.** Search `Sources/AndroidHub/Design/` and sibling views. Reuse `StatusMessage`, `StatusPill`,
-   `cardStyle()`, `wellStyle()`, `glassSurface(in:)`, `prominentActionStyle()`. Do not rebuild them.
+   `GraphiteGroup`, `ControlRow`, `GraphiteChoice`, `wellStyle()`, `glassSurface(in:)`, `prominentActionStyle()`. Do not rebuild them.
 3. **Use tokens.** `Space.*`, `Radius.*`, `TypeRole.*`, `Surface.*`. No literal spacing, radii, fonts or colours. Never override the accent.
 4. **Cover states.** Empty, loading, error, offline, unauthorized — each via `StatusMessage`. Destructive actions confirmed.
 5. **Accessibility.** Keyboard path, `.help` and `.accessibilityLabel` on icon-only controls, ≥ 24 pt targets, not colour-only.
