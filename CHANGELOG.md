@@ -5,6 +5,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A compact window could stay black next to a live main window: a new canvas now asks for a frame once it is on screen,
+  and asks again if none arrives.
+
 ### Security
 
 - Cap the size of video packets announced by the device (32 MiB) and of clipboard messages (1 MiB) so a corrupt or hostile

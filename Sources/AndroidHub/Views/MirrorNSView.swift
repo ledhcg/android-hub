@@ -17,6 +17,8 @@ final class MirrorNSView: NSView, NSTextInputClient {
     var onFrameSizeChange: ((FrameSize) -> Void)?
     /// IME composition text, so the UI can show what is being typed.
     var onMarkedTextChange: ((String) -> Void)?
+    /// Called on the main thread each time the canvas lands in a window and needs a picture.
+    var onAttach: (() -> Void)?
     /// Device clipboard text arriving after Cmd+C / Cmd+X.
     var showsInputHint = true
 
@@ -25,6 +27,8 @@ final class MirrorNSView: NSView, NSTextInputClient {
     private let displayLayer = AVSampleBufferDisplayLayer()
     private var factory = H264SampleFactory()
     private let factoryLock = NSLock()
+    /// Guarded by `factoryLock`: a sample was queued since the canvas was last attached or reset.
+    private var receivedSample = false
     private(set) var frameSize: FrameSize?
     private var mapper = PointerMapper(frameSize: FrameSize(width: 1, height: 1))
     private var markedText = ""
@@ -57,6 +61,15 @@ final class MirrorNSView: NSView, NSTextInputClient {
         CATransaction.commit()
     }
 
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard window != nil else { return }
+        factoryLock.withLock { receivedSample = false }
+        onAttach?()
+    }
+
+    var hasPicture: Bool { factoryLock.withLock { receivedSample } && displayLayer.status != .failed }
+
     /// Feed one packet. Called from the video thread.
     func handle(packet: VideoPacket) {
         let outputs = factoryLock.withLock { factory.process(packet) }
@@ -65,8 +78,9 @@ final class MirrorNSView: NSView, NSTextInputClient {
             case .formatChanged(let size):
                 DispatchQueue.main.async { [weak self] in self?.applyFrameSize(size) }
             case .sample(let sample):
-                if displayLayer.status == .failed { displayLayer.flush() }
+                if displayLayer.status == .failed || displayLayer.requiresFlushToResumeDecoding { displayLayer.flush() }
                 displayLayer.enqueue(sample)
+                factoryLock.withLock { receivedSample = true }
             }
         }
     }
@@ -82,7 +96,10 @@ final class MirrorNSView: NSView, NSTextInputClient {
     }
 
     func resetVideo() {
-        factoryLock.withLock { factory = H264SampleFactory() }
+        factoryLock.withLock {
+            factory = H264SampleFactory()
+            receivedSample = false
+        }
         displayLayer.flushAndRemoveImage()
         frameSize = nil
     }
