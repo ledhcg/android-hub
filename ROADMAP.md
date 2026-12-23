@@ -14,6 +14,9 @@ Open items, roughly in priority order. Each one is (or should become) a GitHub i
 
 ## Testing
 
+- Verify the Graphite UI with keyboard navigation and VoiceOver (custom menu buttons did not open through the
+  accessibility press action), and in full screen.
+- Confirm on a physical device that a compact window opened over a static screen no longer stays black.
 - No automated UI tests; the GUI is checked manually.
 - `adbctl` has no unit tests for argument parsing and dispatch. 🌱
 

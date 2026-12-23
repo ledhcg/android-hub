@@ -7,6 +7,9 @@ struct AndroidHubApp: App {
     @StateObject private var store = DeviceStore()
 
     init() {
+        // Overlay scroll bars instead of a permanent gutter beside the panels. A default only: an explicit choice in
+        // System Settings still wins.
+        UserDefaults.standard.register(defaults: ["AppleShowScrollBars": "WhenScrolling"])
         // Needed when launched as a bare executable (swift run); harmless inside the .app bundle.
         DispatchQueue.main.async {
             NSApplication.shared.setActivationPolicy(.regular)
@@ -19,10 +22,11 @@ struct AndroidHubApp: App {
             ContentView().environmentObject(store)
         }
         .defaultSize(width: 1180, height: 760)
+        .windowToolbarStyle(.unified(showsTitle: false))
         .commands { DeviceCommands(store: store) }
 
         WindowGroup("Device", for: String.self) { $serial in
-            if let serial { CompactDeviceWindow(serial: serial).environmentObject(store).frame(minWidth: 220, minHeight: 360) }
+            if let serial { CompactDeviceWindow(serial: serial).environmentObject(store).frame(minWidth: 260, minHeight: 420) }
         }
         .defaultSize(width: 300, height: 640)
         // A compact window starts mirroring as soon as it appears; never reopen one (and so a device's screen) on launch.

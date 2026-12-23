@@ -11,7 +11,7 @@ private struct SheetLog: View {
         if !text.isEmpty {
             if isError {
                 HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    HubIcon(.warning).foregroundStyle(.orange)
                         .accessibilityHidden(true)
                     Text(text).font(TypeRole.secondary).foregroundStyle(.primary)
                         .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
@@ -48,56 +48,60 @@ struct PairDeviceSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
-            Text("Add Device over Wi-Fi").font(TypeRole.title)
-            Form {
-                Section {
-                    Text("On the phone: Settings → Developer options → Wireless debugging → “Pair device with pairing code”.")
-                        .font(TypeRole.caption).foregroundStyle(.secondary)
-                    HStack(spacing: Space.sm) {
-                        TextField("IP:pairing port", text: $pairingAddress)
-                        TextField("6-digit code", text: $code).frame(width: 100)
-                        Button("Pair") { run { try store.client.pair(address: pairingAddress, code: code) } }
-                            .disabled(pairingAddress.isEmpty || code.isEmpty || busy)
-                    }
-                    HStack(spacing: Space.sm) {
-                        TextField("IP:connection port (shown on the Wireless debugging screen)", text: $connectAddress)
-                        Button("Connect") { run { try store.client.connect(address: connectAddress) } }
-                            .disabled(connectAddress.isEmpty || busy)
-                    }
-                    HStack(spacing: Space.sm) {
+            Label { Text("Add Device over Wi-Fi") } icon: { HubIcon(.wireless) }.font(TypeRole.title)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.lg) {
+                    VStack(alignment: .leading, spacing: Space.md) {
+                        Text("Android 11 and Later").font(TypeRole.section)
+                        Text("In Developer options, open Wireless debugging and choose “Pair device with pairing code”.")
+                            .font(TypeRole.secondary).foregroundStyle(Surface.muted)
+                        HStack(alignment: .bottom, spacing: Space.sm) {
+                            AddressField(title: "IP and pairing port", value: $pairingAddress)
+                            AddressField(title: "6-digit code", value: $code).frame(width: 110)
+                            Button("Pair") { run { try store.client.pair(address: pairingAddress, code: code) } }
+                                .prominentActionStyle().disabled(pairingAddress.isEmpty || code.isEmpty || busy)
+                        }
+                        HStack(alignment: .bottom, spacing: Space.sm) {
+                            AddressField(title: "IP and connection port from Wireless debugging", value: $connectAddress)
+                            Button("Connect") { run { try store.client.connect(address: connectAddress) } }
+                                .disabled(connectAddress.isEmpty || busy)
+                        }
                         Button("Discover Automatically (mDNS)") { discover() }.disabled(busy)
                         ForEach(services, id: \.name) { service in
                             Button("\(service.kind == .pairing ? "Pair" : "Connect") \(service.address)") {
                                 if service.kind == .pairing { pairingAddress = service.address } else { connectAddress = service.address }
-                            }.buttonStyle(.link)
+                            }
                         }
                     }
-                } header: { Text("Android 11 and later — pair with a code") }
-                Section {
-                    Text("Connect a USB cable, switch adbd to TCP/IP, then unplug the cable. The device and Mac must be on the same Wi-Fi network.")
-                        .font(TypeRole.caption).foregroundStyle(.secondary)
-                    HStack(spacing: Space.sm) {
-                        Picker("USB Device", selection: $usbSerial) {
-                            Text("Choose…").tag("")
-                            ForEach(usbDevices) { Text($0.displayName).tag($0.serial) }
+                    .cardStyle(padding: Space.lg)
+                    VStack(alignment: .leading, spacing: Space.md) {
+                        Text("Android 10 and Earlier").font(TypeRole.section)
+                        Text("Connect over USB and enable TCP/IP before unplugging. Keep both devices on the same Wi-Fi network.")
+                            .font(TypeRole.secondary).foregroundStyle(Surface.muted)
+                        HStack(spacing: Space.sm) {
+                            GraphiteChoice("USB Device", display: usbDevices.first(where: { $0.serial == usbSerial })?.displayName, selection: $usbSerial) {
+                                Text("Choose…").tag("")
+                                ForEach(usbDevices) { Text($0.displayName).tag($0.serial) }
+                            }
+                            Button("Enable TCP/IP & Connect") { enableTCPIP() }.disabled(usbSerial.isEmpty || busy)
                         }
-                        Button("Enable TCP/IP & Connect") { enableTCPIP() }.disabled(usbSerial.isEmpty || busy)
                     }
-                } header: { Text("Android 10 and earlier — via USB") }
+                    .cardStyle(padding: Space.lg)
+                }
+                .buttonStyle(GraphiteButtonStyle())
             }
-            .formStyle(.grouped)
+            .frame(height: 430)
             .disabled(busy)
             SheetLog(text: log, isError: failed)
             HStack(spacing: Space.sm) {
                 if busy { ProgressView().controlSize(.small) }
                 Spacer()
                 Button("Close") { dismiss() }
-                    .prominentActionStyle()
-                    .keyboardShortcut(.defaultAction)
+                    .buttonStyle(GraphiteButtonStyle())
                     .keyboardShortcut(.cancelAction)
             }
         }
-        .padding(Space.lg).frame(width: 560)
+        .padding(Space.xl).frame(width: 580).background(Surface.well)
     }
 
     private func run(_ work: @escaping @Sendable () throws -> String) {
@@ -138,6 +142,19 @@ struct PairDeviceSheet: View {
     }
 }
 
+private struct AddressField: View {
+    let title: String
+    @Binding var value: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text(title).font(TypeRole.secondary)
+            TextField(title, text: $value).labelsHidden().font(TypeRole.mono)
+                .textFieldStyle(GraphiteField()).controlSize(.large)
+        }
+    }
+}
+
 /// Create a new Android Virtual Device from an installed system image.
 struct NewEmulatorSheet: View {
     @EnvironmentObject var store: DeviceStore
@@ -154,16 +171,19 @@ struct NewEmulatorSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
-            Text("New Emulator").font(TypeRole.title)
-            Form {
-                Section {
-                    TextField("Name", text: $name)
-                    Picker("Device", selection: $hardware) { ForEach(hardwareList, id: \.self) { Text($0).tag($0) } }
-                    Picker("System image", selection: $image) {
+            Label { Text("New Emulator") } icon: { HubIcon(.emulator) }.font(TypeRole.title)
+            VStack(alignment: .leading, spacing: Space.xl) {
+                GraphiteGroup("Configuration") {
+                    ControlRow("Name") {
+                        TextField("Name", text: $name).frame(maxWidth: 300)
+                    }
+                    GraphiteChoice("Device", selection: $hardware) { ForEach(hardwareList, id: \.self) { Text($0).tag($0) } }
+                    GraphiteChoice("System Image", display: image.replacingOccurrences(of: "system-images;", with: ""), selection: $image) {
                         ForEach(images) { Text($0.packageId.replacingOccurrences(of: "system-images;", with: "")).tag($0.packageId) }
                     }
+                    .help(image)
                 }
-                Section {
+                GraphiteGroup("Download a System Image") {
                     if images.isEmpty {
                         Text("No system images yet. Download one using the package ID below (accept the licenses first: `sdkmanager --licenses`).")
                             .font(TypeRole.caption).foregroundStyle(.secondary)
@@ -172,22 +192,23 @@ struct NewEmulatorSheet: View {
                         TextField("Package ID", text: $downloadId, prompt: Text("system-images;android-35;google_apis;arm64-v8a"))
                         Button("Download Image") { download() }.disabled(downloadId.isEmpty || busy)
                     }
-                } header: { Text("Download a system image") }
+                }
             }
-            .formStyle(.grouped)
+            .buttonStyle(GraphiteButtonStyle())
+            .textFieldStyle(GraphiteField())
             .disabled(busy)
             SheetLog(text: log, isError: failed)
             HStack(spacing: Space.sm) {
                 if busy { ProgressView().controlSize(.small) }
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Cancel") { dismiss() }.buttonStyle(GraphiteButtonStyle()).keyboardShortcut(.cancelAction)
                 Button("Create") { create() }
                     .prominentActionStyle()
                     .keyboardShortcut(.defaultAction)
                     .disabled(name.isEmpty || image.isEmpty || busy)
             }
         }
-        .padding(Space.lg).frame(width: 520)
+        .padding(Space.xl).frame(width: 580).background(Surface.raised)
         .task { await load() }
     }
 
@@ -238,7 +259,7 @@ struct AVDDetailView: View {
     private var starting: Bool { store.startingAVDs.contains(avd.name) }
 
     var body: some View {
-        StatusMessage(symbol: "desktopcomputer", title: avd.displayName, message: "This emulator is not running.") {
+        StatusMessage(symbol: .emulator, title: avd.displayName, message: "This emulator is not running.") {
             VStack(spacing: Space.lg) {
                 Grid(alignment: .leading, horizontalSpacing: Space.lg, verticalSpacing: Space.xs) {
                     row("Device", avd.deviceDefinition)
@@ -265,7 +286,7 @@ struct AVDDetailView: View {
                             Toggle("Cold Boot", isOn: $coldBoot)
                             Toggle("Wipe Data", isOn: $wipe)
                         } label: {
-                            Label("Start Options", systemImage: "slider.horizontal.3").labelStyle(.iconOnly)
+                            Label { Text("Start Options") } icon: { HubGlyph.settings.menuImage }.labelStyle(.iconOnly)
                         }
                         .menuStyle(.borderlessButton).menuIndicator(.hidden)
                         .frame(minWidth: 24, minHeight: 24)

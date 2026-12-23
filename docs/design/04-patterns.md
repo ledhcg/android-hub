@@ -4,9 +4,10 @@
 
 Three columns: **sidebar** (devices and emulators) → **detail** (canvas) → **inspector** (panels for the selected device).
 
-- Sidebar 220–360 pt; inspector 320–560 pt; the detail column flexes and keeps the device centred.
-- Toolbar and detail share `Surface.canvas`. Filter/sort live in the toolbar, not in the content.
-- The inspector toggles from the toolbar and remembers its state. Its panel switcher is a segmented picker at the top.
+- The sidebar and inspector float over the canvas with a gap that doubles as the resize handle. Sidebar 220–360 pt;
+  inspector 300–560 pt; the detail column flexes and keeps the device centred.
+- Toolbar and detail share `Surface.canvas`. Filter/sort live beside the sidebar title.
+- The inspector toggles from the toolbar and remembers its state. Its panel switcher is a row of labelled icon buttons above the active panel title.
 - The **compact window** shows only the canvas; it never duplicates inspector controls.
 
 ## Navigation and selection

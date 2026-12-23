@@ -52,12 +52,12 @@ struct DeviceCanvasView: View {
         switch device.state {
         case .unauthorized:
             StatusMessage(
-                symbol: "lock.shield", title: "USB Debugging Not Authorized",
+                symbol: .locked, title: "USB Debugging Not Authorized",
                 message: "Unlock the phone and tap Allow in the \"Allow USB debugging?\" dialog. If you don't see it, go to Developer options → Revoke USB debugging authorizations, then reconnect the cable.")
         case .offline:
-            StatusMessage(symbol: "bolt.slash", title: "Device Is Offline", message: "Try unplugging and reconnecting the cable, or run `adb reconnect`.")
+            StatusMessage(symbol: .offline, title: "Device Is Offline", message: "Try unplugging and reconnecting the cable, or run `adb reconnect`.")
         case .noPermissions:
-            StatusMessage(symbol: "hand.raised", title: "No Permission to Access Device", message: "Check the USB cable/port and system permissions.")
+            StatusMessage(symbol: .denied, title: "No Permission to Access Device", message: "Check the USB cable/port and system permissions.")
         case .device:
             switch controller.state {
             case .idle: idle
@@ -66,16 +66,16 @@ struct DeviceCanvasView: View {
             case .running: screen
             }
         default:
-            StatusMessage(symbol: "questionmark.circle", title: "State: \(device.state.rawValue)", message: "The device isn't ready.")
+            StatusMessage(symbol: .unknown, title: "State: \(device.state.rawValue)", message: "The device isn't ready.")
         }
     }
 
     private var idle: some View {
         StatusMessage(
-            symbol: "iphone.gen3", title: deviceName,
-            message: "Unlock the device, then click View Screen to view and control it.", tint: Brand.green
+            symbol: device.connection == .emulator ? .emulator : .phone, title: deviceName,
+            message: "Unlock the device to view and control its screen."
         ) {
-            Button("View Screen") { controller.start() }
+            Button { controller.start() } label: { Label { Text("View Screen") } icon: { HubIcon(.play) } }
                 .prominentActionStyle().controlSize(.large).keyboardShortcut(.defaultAction)
             if device.usbVendorName?.lowercased().contains("xiaomi") == true {
                 Text("Xiaomi devices: also enable “USB debugging (Security settings)” in Developer options to control the device with the mouse and keyboard.")
@@ -98,7 +98,7 @@ struct DeviceCanvasView: View {
 
     private func failed(_ message: String) -> some View {
         StatusMessage(
-            symbol: "exclamationmark.triangle", title: "Can't View Screen",
+            symbol: .warning, title: "Can't View Screen",
             message: "The screen couldn't be started. Check that the device is unlocked, then try again.", tint: .orange
         ) {
             ScrollView { Text(message).font(TypeRole.mono).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
@@ -118,15 +118,15 @@ struct DeviceCanvasView: View {
                     .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
             }
         }
-        .padding(isCompact ? Space.xs + 2 : Space.lg)
+        .padding(isCompact ? Space.sm : Space.lg)
     }
 
     private func bezelledScreen(size: CGSize) -> some View {
-        let bezel: CGFloat = showBezels ? max(8, size.width * 0.035) : 0
+        let bezel = size.width * bezelRatio
         let radius = showBezels ? size.width * 0.12 : 6
         return ZStack {
             if showBezels {
-                RoundedRectangle(cornerRadius: radius, style: .continuous).fill(.black)
+                RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Surface.viewer)
                 RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Color.gray.opacity(0.5), lineWidth: 1.5)
                 sideButtons(size: size)
             }
@@ -158,26 +158,31 @@ struct DeviceCanvasView: View {
         .buttonStyle(.plain).help(help).offset(x: 4, y: y)
     }
 
+    /// Bezel thickness as a share of the device width.
+    private var bezelRatio: CGFloat { showBezels ? 0.035 : 0 }
+
     private func deviceSize(in available: CGSize) -> CGSize {
         let frame = controller.frameSize ?? FrameSize(width: device.model == nil ? 1080 : 1080, height: 2400)
         let aspect = CGFloat(frame.width) / CGFloat(max(frame.height, 1))
-        let chrome: CGFloat = showBezels ? 1.07 : 1
+        // The bezel has the same thickness on all four sides, so the outer aspect differs from the video's.
+        func outer(videoWidth: CGFloat) -> CGSize {
+            let width = videoWidth / (1 - 2 * bezelRatio)
+            return CGSize(width: width, height: videoWidth / aspect + 2 * bezelRatio * width)
+        }
         let fit: CGSize = {
-            var height = available.height
-            var width = height * aspect * chrome
-            if width > available.width { width = available.width; height = width / (aspect * chrome) }
-            return CGSize(width: max(width, 40), height: max(height, 40))
+            let unit = outer(videoWidth: 1)
+            let scale = max(min(available.width / unit.width, available.height / unit.height), 40)
+            return CGSize(width: unit.width * scale, height: unit.height * scale)
         }()
         switch zoom {
         case .fit: return fit
         case .scale(let factor):
-            let scaled = CGSize(width: CGFloat(frame.width) * chrome * factor / 2, height: CGFloat(frame.height) * chrome * factor / 2)
-            return scaled
+            return outer(videoWidth: CGFloat(frame.width) * factor / 2)
         case .physical:
             // density = dpi; points per inch on a Mac ≈ 110.
             let dpi = CGFloat(density ?? 420)
             let ppi: CGFloat = 110
-            return CGSize(width: CGFloat(frame.width) / dpi * ppi * chrome, height: CGFloat(frame.height) / dpi * ppi * chrome)
+            return outer(videoWidth: CGFloat(frame.width) / dpi * ppi)
         }
     }
 
@@ -192,44 +197,99 @@ struct DeviceCanvasView: View {
     // MARK: Toolbar under the device
 
     private var toolbar: some View {
-        HStack(spacing: Space.xs) {
-            tool("chevron.backward", "Back (right-click)") { controller.press(.back) }
-            tool("circle", "Home (middle-click)") { controller.press(.home) }
-            tool("square.on.square", "Recents") { controller.press(.recents) }
-            Divider().frame(height: 18)
-            tool("camera", "Take Screenshot (⌘S)") { controller.screenshot(deviceName: deviceName) }
-            if controller.isRecording {
-                tool("stop.circle.fill", "Stop Recording", tint: .red) { controller.stopRecording() }
-            } else {
-                tool("record.circle", "Record Screen (⇧⌘R)") { controller.startRecording(deviceName: deviceName) }
+        HStack(spacing: Space.sm) {
+            // Never scrolls: what does not fit moves into the More menu.
+            ViewThatFits(in: .horizontal) {
+                controls(.full)
+                controls(.capture)
+                controls(.navigation)
             }
-            tool("rotate.left", "Rotate Device") { controller.rotateDevice() }
-            tool("bell", "Notifications") { controller.press(.notifications) }
-            tool("switch.2", "Quick Settings") { controller.press(.quickSettings) }
-            if !isCompact {
-                Divider().frame(height: 18)
-                tool("minus.magnifyingglass", "Zoom Out") { stepZoom(-1) }
-                tool("plus.magnifyingglass", "Zoom In") { stepZoom(1) }
-                tool("arrow.up.left.and.down.right.magnifyingglass", "Fit to Window") { zoom = .fit }
-                tool("ruler", "Actual Size (≈)") { zoom = .physical }
-                tool("rectangle.dashed", "Resize Mode") { showResize.toggle() }
-                    .popover(isPresented: $showResize) { ResizeModeView(device: device).environmentObject(store) }
-                tool(showBezels ? "iphone.gen3" : "iphone.gen3.slash", showBezels ? "Hide Bezels" : "Show Bezels") { showBezels.toggle() }
-            }
-            Spacer()
-            if let size = controller.frameSize {
-                Text("\(size.width)×\(size.height)").font(TypeRole.caption.monospacedDigit()).foregroundStyle(.secondary)
-            }
-            tool("stop.fill", "Stop Viewing Screen") { controller.stop() }
+            Color.clear.frame(width: Space.sm, height: Space.lg)
+            tool(.stop, "Stop Viewing Screen", tint: Surface.error) { controller.stop() }
         }
-        .padding(.horizontal, Space.md).padding(.vertical, Space.sm)
-        .glassSurface(in: Capsule())
-        .padding(.horizontal, Space.md).padding(.bottom, Space.sm)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, Space.sm).padding(.vertical, Space.sm)
+        .background(Surface.raised, in: .rect(cornerRadius: Radius.panel))
+        .shadow(color: Surface.viewer.opacity(0.1), radius: Space.sm, y: Space.xs)
+        .popover(isPresented: $showResize) { ResizeModeView(device: device).environmentObject(store) }
+        .padding(.horizontal, Space.sm).padding(.bottom, Space.sm)
     }
 
-    private func tool(_ symbol: String, _ help: String, tint: Color? = nil, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Image(systemName: symbol).symbolRenderingMode(.hierarchical).frame(width: Space.xl, height: Space.xl) }
-            .buttonStyle(.borderless).foregroundStyle(tint ?? .primary).help(help).accessibilityLabel(help)
+    /// How much of the control bar fits, widest first.
+    private enum ControlLevel { case full, capture, navigation }
+
+    private func controls(_ level: ControlLevel) -> some View {
+        HStack(spacing: Space.xs) {
+            tool(.back, "Back (right-click)") { controller.press(.back) }
+            tool(.home, "Home (middle-click)") { controller.press(.home) }
+            tool(.recents, "Recents") { controller.press(.recents) }
+            Color.clear.frame(width: Space.sm, height: Space.lg)
+            if level != .navigation {
+                tool(.capture, "Take Screenshot (⌘S)") { takeScreenshot() }
+                tool(controller.isRecording ? .endRecord : .record,
+                     controller.isRecording ? "Stop Recording" : "Record Screen (⇧⌘R)",
+                     tint: controller.isRecording ? Surface.error : nil) { toggleRecording() }
+            }
+            if level == .full {
+                tool(.rotate, "Rotate Device") { controller.rotateDevice() }
+                tool(.alerts, "Notifications") { controller.press(.notifications) }
+                tool(.quick, "Quick Settings") { controller.press(.quickSettings) }
+                if !isCompact {
+                    Color.clear.frame(width: Space.sm, height: Space.lg)
+                    tool(.zoomOut, "Zoom Out") { stepZoom(-1) }
+                    tool(.zoomIn, "Zoom In") { stepZoom(1) }
+                    tool(.fit, "Fit to Window") { zoom = .fit }
+                    tool(.scale, "Actual Size (≈)") { zoom = .physical }
+                    tool(.resize, "Resize Mode") { showResize.toggle() }
+                    tool(showBezels ? .phone : .bezelOff, showBezels ? "Hide Bezels" : "Show Bezels") { showBezels.toggle() }
+                    if let size = controller.frameSize {
+                        Text(verbatim: "\(size.width)×\(size.height)").font(TypeRole.caption.monospacedDigit())
+                            .foregroundStyle(Surface.muted).padding(.leading, Space.xs)
+                    }
+                }
+            } else {
+                moreMenu(level)
+            }
+        }
+        .fixedSize()
+    }
+
+    private func moreMenu(_ level: ControlLevel) -> some View {
+        Menu {
+            if level == .navigation {
+                Button("Take Screenshot") { takeScreenshot() }
+                Button(controller.isRecording ? "Stop Recording" : "Record Screen") { toggleRecording() }
+                Divider()
+            }
+            Button("Rotate Device") { controller.rotateDevice() }
+            Button("Notifications") { controller.press(.notifications) }
+            Button("Quick Settings") { controller.press(.quickSettings) }
+            Divider()
+            if !isCompact {
+                Button("Zoom In") { stepZoom(1) }
+                Button("Zoom Out") { stepZoom(-1) }
+                Button("Fit to Window") { zoom = .fit }
+                Button("Actual Size (≈)") { zoom = .physical }
+                Button("Resize Mode…") { showResize = true }
+            }
+            Button(showBezels ? "Hide Bezels" : "Show Bezels") { showBezels.toggle() }
+        } label: {
+            HubGlyph.more.menuImage.frame(width: Space.xl, height: Space.xl)
+        }
+        .menuStyle(.button).menuIndicator(.hidden)
+        .buttonStyle(GraphiteButtonStyle(kind: .icon, tracksPointer: false))
+        .help("More Controls").accessibilityLabel("More Controls")
+    }
+
+    private func takeScreenshot() { controller.screenshot(deviceName: deviceName) }
+
+    private func toggleRecording() {
+        if controller.isRecording { controller.stopRecording() } else { controller.startRecording(deviceName: deviceName) }
+    }
+
+    private func tool(_ symbol: HubGlyph, _ help: String, tint: Color? = nil, action: @escaping () -> Void) -> some View {
+        Button(action: action) { HubIcon(symbol).foregroundStyle(tint ?? Surface.ink).frame(width: Space.xl, height: Space.xl) }
+            .buttonStyle(GraphiteButtonStyle(kind: .icon)).help(help).accessibilityLabel(help)
     }
 
     private func stepZoom(_ direction: Int) {

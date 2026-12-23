@@ -19,19 +19,22 @@ struct AppsPanel: View {
         VStack(spacing: 0) {
             ErrorBanner(message: model.error)
             HStack {
-                TextField("Filter by package", text: $model.search).textFieldStyle(.roundedBorder).accessibilityLabel("Filter by package")
-                Toggle("System", isOn: $model.includeSystem).toggleStyle(.checkbox)
-                Button { chooseApks() } label: { Image(systemName: "plus").frame(minWidth: 24, minHeight: 24) }.help("Install APK…").accessibilityLabel("Install APK")
-                Button { model.load() } label: { Image(systemName: "arrow.clockwise").frame(minWidth: 24, minHeight: 24) }.help("Reload").accessibilityLabel("Reload apps")
+                TextField("Filter by package", text: $model.search).textFieldStyle(GraphiteField()).accessibilityLabel("Filter by package")
+                Toggle("System", isOn: $model.includeSystem).toggleStyle(GraphiteSwitch()).fixedSize()
+                Button { chooseApks() } label: { HubIcon(.add).frame(minWidth: 24, minHeight: 24) }.help("Install APK…").accessibilityLabel("Install APK")
+                Button { model.load() } label: { HubIcon(.reload).frame(minWidth: 24, minHeight: 24) }.help("Reload").accessibilityLabel("Reload apps")
             }
-            .padding(Space.sm)
+            .buttonStyle(GraphiteButtonStyle(kind: .icon))
+            .padding(.horizontal, Space.md).padding(.vertical, Space.sm)
             if let progress = model.installProgress { ProgressView(progress).padding(.horizontal, Space.sm) }
             List(model.visibleApps, selection: Binding(get: { model.selected }, set: { model.select($0) })) { app in
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: Space.xs) {
                     Text(app.packageName).font(TypeRole.body).lineLimit(1).truncationMode(.middle)
                     Text(app.isSystem ? "System" : "User").font(TypeRole.caption).foregroundStyle(.secondary)
                 }
+                .padding(.vertical, Space.xs).help(app.packageName)
                 .tag(app.packageName)
+                .listRowSeparator(.hidden)
                 .contextMenu {
                     Button("Open") { model.launch(app.packageName) }
                     Button("Force Stop") { model.stop(app.packageName) }
@@ -40,6 +43,7 @@ struct AppsPanel: View {
                 }
             }
             .frame(minHeight: 120)
+            .scrollContentBackground(.hidden)
             .overlay {
                 if model.isLoading {
                     VStack(spacing: Space.sm) {
@@ -47,15 +51,14 @@ struct AppsPanel: View {
                         Text("Loading apps…").font(TypeRole.caption).foregroundStyle(.secondary)
                     }
                 } else if model.visibleApps.isEmpty {
-                    StatusMessage(symbol: "square.grid.2x2", title: "No Apps", message: "No apps match the current filter. Drag an .apk file here to install one.")
+                    StatusMessage(symbol: .apps, title: "No Apps", message: "No apps match the current filter. Drag an .apk file here to install one.")
                 }
             }
             .overlay { if isDropTargeted { RoundedRectangle(cornerRadius: Radius.control, style: .continuous).strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 3, dash: [8])) } }
             .onDrop(of: [.fileURL], isTargeted: $isDropTargeted) { providers in handleDrop(providers) }
-            Divider()
             detail
         }
-        .canvasBackground()
+        .toggleStyle(GraphiteSwitch())
         .task { model.load() }
         .confirmationDialog("Clear all data for \(confirmClear ?? "")?", isPresented: Binding(get: { confirmClear != nil }, set: { if !$0 { confirmClear = nil } })) {
             Button("Clear Data", role: .destructive) { if let package = confirmClear { model.clear(package) } }
@@ -114,7 +117,7 @@ struct AppsPanel: View {
                     } else {
                         ProgressView().controlSize(.small)
                     }
-                    if let message = model.message { Label(message, systemImage: "checkmark.circle.fill").font(TypeRole.caption).foregroundStyle(.green) }
+                    if let message = model.message { Label { Text(message) } icon: { HubIcon(.success) }.font(TypeRole.caption).foregroundStyle(Surface.success) }
                 }
                 .padding(Space.md)
             }
